@@ -1,0 +1,21 @@
+openapi: 3.0.3
+info:
+  title: APIForge Demo API
+  version: 1.0.0
+servers:
+  - url: https://jsonplaceholder.typicode.com
+paths:
+  /todos/1:
+    get:
+      summary: Get first todo
+      operationId: getTodo
+      responses:
+        '200':
+          description: OK
+  /posts:
+    post:
+      summary: Create post
+      operationId: createPost
+      responses:
+        '201':
+          description: Created

@@ -1,0 +1,10 @@
+import React, { useState } from 'react';
+import { uid } from '../lib/workspace.js';
+
+export default function MockModal({ workspace, onChange, onClose, bridge }) {
+  const [port,setPort]=useState(5055); const [status,setStatus]=useState({running:false});
+  const update=(id,patch)=>onChange({...workspace,mocks:workspace.mocks.map((m)=>m.id===id?{...m,...patch}:m)});
+  const add=()=>onChange({...workspace,mocks:[...workspace.mocks,{id:uid('mock'),method:'GET',path:'/new-endpoint',status:200,delayMs:0,headers:[],body:'{\n  "ok": true\n}'}]});
+  const start=async()=>setStatus(await bridge.startMockServer({port,endpoints:workspace.mocks})); const stop=async()=>setStatus(await bridge.stopMockServer());
+  return <div className="modal-backdrop"><div className="modal huge"><div className="modal-head"><h3>Mock Server</h3><button className="icon" onClick={onClose}>×</button></div><div className="mock-top"><label>Port <input type="number" value={port} onChange={(e)=>setPort(e.target.value)}/></label><button className="primary" onClick={start}>Start</button><button className="ghost" onClick={stop}>Stop</button><span className={status.running?'status-running':'status-off'}>{status.running ? `Running · ${status.baseUrl}` : (status.error || 'Stopped')}</span></div><div className="mock-list">{workspace.mocks.map((m)=><div className="mock-card" key={m.id}><div className="mock-row"><select value={m.method} onChange={(e)=>update(m.id,{method:e.target.value})}>{['GET','POST','PUT','PATCH','DELETE'].map(x=><option key={x}>{x}</option>)}</select><input value={m.path} onChange={(e)=>update(m.id,{path:e.target.value})}/><input className="tiny" type="number" value={m.status} onChange={(e)=>update(m.id,{status:e.target.value})}/><input className="tiny" type="number" value={m.delayMs} onChange={(e)=>update(m.id,{delayMs:e.target.value})} title="Delay ms"/><button className="icon danger" onClick={()=>onChange({...workspace,mocks:workspace.mocks.filter(x=>x.id!==m.id)})}>×</button></div><textarea value={m.body} onChange={(e)=>update(m.id,{body:e.target.value})}/></div>)}</div><button className="ghost" onClick={add}>+ Add mock endpoint</button></div></div>;
+}
